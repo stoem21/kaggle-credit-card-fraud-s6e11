@@ -12,8 +12,9 @@ two of every three payments are fraud.
 
 - **The problem:** give each payment a fraud score, so that fraud ranks above normal payments. The competition
   measures this with AUC: 1.0 is a perfect ranking, 0.5 is a coin flip.
-- **The result:** AUC 0.9512, up from 0.9458 for a standard first model. My own validation predicted the Kaggle
-  leaderboard score of every submission to within 0.0012.
+- **The result:** AUC 0.9512 on my validation and the public leaderboard, up from 0.9458 for a standard first
+  model. On the final (private) leaderboard it scored **0.9483; the winning score was 0.9502**. Every submission
+  ranked in the same order on all three: each step that helped in validation also helped on the private test set.
 - **What drives it:** a few clear warning signs (no card authentication, a retried security code, the IP country
   not matching, a risky merchant). Simple models that add up these signs beat complex ones.
 - **What it cannot do:** frauds that show none of these signs look like normal payments, and no model I tried
@@ -56,12 +57,15 @@ are fraud; the 300,000 test payments are scored by Kaggle.
 
 ![Validation AUC against the Kaggle public leaderboard for the four submissions](figures/cv_vs_lb.png)
 
-| submission | what changed | validation AUC | Kaggle public |
-|---|---|---|---|
-| 1 | standard model + fraud rate of each exact value | 0.9472 | 0.9484 |
-| 2 | + digit features, very shallow trees, a small neural network | 0.9499 | 0.9500 |
-| 3 | + additive model (EBM), more validation splits | 0.9503 | 0.9503 |
-| **4 (final)** | + logistic regression on 42 digit features, combined by a second model | **0.9512** | **0.9512** |
+| submission | what changed | validation AUC | Kaggle public | Kaggle private |
+|---|---|---|---|---|
+| 1 | standard model + fraud rate of each exact value | 0.9472 | 0.9484 | 0.9458 |
+| 2 | + digit features, very shallow trees, a small neural network | 0.9499 | 0.9500 | 0.9470 |
+| 3 | + additive model (EBM), more validation splits | 0.9503 | 0.9503 | 0.9472 |
+| **4 (final)** | + logistic regression on 42 digit features, combined by a second model | **0.9512** | **0.9512** | **0.9483** |
+
+The winning private score was 0.9502. The private test set (80% of the test data) was harder for every
+submission: about 0.003 below public and validation from submission 2 on. The order never changed.
 
 ## Key findings
 
@@ -89,22 +93,25 @@ traffic.
 
 ## Lessons learned
 
-- **A validation you can trust saves time:** because my scores matched the leaderboard, I never had to guess.
+- **A validation you can trust saves time:** my scores matched the public leaderboard, and every gain I measured
+  carried over to the private one, so I never had to guess.
 - **Most ideas do not help:** writing every experiment down, including failures, kept me from keeping lucky ones.
 - **Protect your results from yourself:** one mistyped command overwrote saved results; the scripts now refuse to
   overwrite and stop on unknown options.
 
 ## Limits
 
-The data is synthetic, so the patterns (especially the digit features) may not exist in real payments. AUC on the
-private test set can differ from validation by about ±0.001 by chance alone. The private leaderboard result will be
-known after the competition closes on 2026-11-30.
+The data is synthetic, so the patterns (especially the digit features) may not exist in real payments. I expected
+the private score to differ from validation by about ±0.001 by chance; it came out 0.003 lower for every submission
+from the second on. The gains between submissions held, but the absolute score on new data was lower than my
+validation said.
 
 ---
 
 ## For technical readers
 
-**Kaggle:** public 0.95121 (final submission); private: pending. Every setting was chosen on my own folds, never
+**Kaggle:** final submission public 0.95121, private 0.94833; winning private score 0.95019. Public scores reached
+0.99, but no team scored above 0.9502 on private: the public board (20% of test) was heavily over-fitted. Every setting was chosen on my own folds, never
 from leaderboard feedback. Public notebooks were read for ideas only (credited in the code); no other people's
 predictions were blended in. Developed with the help of an AI coding assistant.
 
